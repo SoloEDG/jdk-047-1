@@ -1,0 +1,15 @@
+export { StudyPanel } from './ui/StudyPanel';
+export { ObservationCanvas } from './ui/ObservationCanvas';
+export { MiniGrid } from './ui/MiniGrid';
+export { SoundEditor } from './ui/SoundEditor';
+export { useStudy } from './model/useStudy';
+export type { StudyController, StageExplanation } from './model/useStudy';
+export { runInference, explanationToStage, findAdditionalWitness } from './lib/inference';
+export type { InferenceReport, RuleVerdictInfo, RevealRecommendation, WitnessEvolution } from './lib/inference';
+export { solveRule, keyLabel, keyToRule, enumerateRuleKeys } from './lib/solver';
+export type { RuleKey, SolveResult, SolveStatus } from './lib/solver';
+export { buildNeighborTables } from './lib/neighbors';
+export { confirmTransition, countTransition } from './lib/verify';
+export { exportStudy, parseStudy } from './lib/storage';
+export { createStudy, emptyFrame, emptySound } from './model/study';
+export type { ObservationStudy, ObservationFrame, CellObservation, BoundaryMode, SoundCount, StudyBundle, FrameConfirmation, CellContradiction } from './model/study';

@@ -1,5 +1,6 @@
 export type Grid = number[];
 export type Boundary = 'wrap' | 'wall';
+import type { StudyBundle } from '../features/study/model/study';
 export interface Rule { birth: number[]; survive: number[]; boundary: Boundary }
 export type Instrument = 'bell' | 'pluck' | 'bass' | 'drum';
 export type EventKind = 'birth' | 'death';
@@ -45,6 +46,7 @@ export interface Performance {
   created: string;
   size: number;
   frames: PerformanceFrame[];
+  study?: StudyBundle;
 }
 export interface Evolution {
   grid: Grid;

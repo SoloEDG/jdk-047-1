@@ -5,6 +5,26 @@ const finite = (value: unknown, low: number, high: number) => typeof value === '
 function counts(value: unknown): boolean {
   return Array.isArray(value) && value.length <= 9 && value.every(n => integer(n, 0, 8)) && new Set(value).size === value.length;
 }
+const countValue = (value: unknown): boolean => value === null || integer(value, 0, 576);
+function validateStudyBundle(value: unknown, size: number): boolean {
+  if (!object(value) || !['infer', 'wrap', 'wall'].includes(String(value.boundaryMode)) || !Array.isArray(value.frames) || value.frames.length < 1 || value.frames.length > 32 || !Array.isArray(value.confirmations)) return false;
+  const total = size * size;
+  for (const frame of value.frames) {
+    if (!object(frame) || !Array.isArray(frame.cells) || frame.cells.length !== total || !frame.cells.every(cell => cell === 0 || cell === 1 || cell === 2) || !object(frame.sound)) return false;
+    const sound = frame.sound as Record<string, unknown>;
+    if (!countValue(sound.births) || !countValue(sound.deaths) || !Array.isArray(sound.regions) || sound.regions.length !== 4) return false;
+    for (const region of sound.regions) {
+      if (!object(region) || !countValue(region.births) || !countValue(region.deaths)) return false;
+    }
+  }
+  for (const confirmation of value.confirmations) {
+    if (!object(confirmation) || !integer(confirmation.generation, 0, Number.MAX_SAFE_INTEGER) || typeof confirmation.matched !== 'boolean' || !Array.isArray(confirmation.cellContradictions) || !Array.isArray(confirmation.regionContradictions)) return false;
+    for (const contradiction of confirmation.cellContradictions) {
+      if (!object(contradiction) || !integer(contradiction.index, 0, total - 1) || ![0, 1, 2].includes(contradiction.observed as number) || ![0, 1].includes(contradiction.expected as number)) return false;
+    }
+  }
+  return true;
+}
 export function validatePerformance(value: unknown): asserts value is Performance {
   if (!object(value) || value.version !== 1 || value.size !== 24 || typeof value.id !== 'string' || value.id.length > 100 || !value.id || typeof value.name !== 'string' || value.name.length > 100 || typeof value.created !== 'string' || !Number.isFinite(Date.parse(value.created)) || !Array.isArray(value.frames) || value.frames.length < 1 || value.frames.length > 512) throw new Error('演出文件的版本、尺寸或帧数不受支持');
   for (const frame of value.frames) {
@@ -18,4 +38,5 @@ export function validatePerformance(value: unknown): asserts value is Performanc
     const rhythm = frame.rhythm;
     if (!object(rhythm) || !finite(rhythm.bpm, 40, 200) || !Array.isArray(rhythm.gates) || rhythm.gates.length !== 4 || !rhythm.gates.every(row => Array.isArray(row) && row.length === 16 && row.every(n => typeof n === 'boolean'))) throw new Error('演出包含非法节奏');
   }
+  if (value.study !== undefined && !validateStudyBundle(value.study, value.size)) throw new Error('演出附带的观测证据已损坏');
 }
